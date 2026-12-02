@@ -1,0 +1,13 @@
+{
+  "name": "apple-calendar-reminders",
+  "owner": { "name": "pilafdob", "url": "https://github.com/pilafdob" },
+  "plugins": [
+    {
+      "name": "apple-calendar-reminders",
+      "source": "./",
+      "description": "Apple Calendar and Reminders for Claude on macOS (local EventKit MCP server, every write confirmed in a Mac dialog).",
+      "version": "0.4.1",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "apple-calendar-reminders",
+  "version": "0.4.1",
+  "description": "Apple Calendar and Reminders for Claude on macOS via a local EventKit MCP server. Reads are free; every write asks you in a native Mac dialog (Deny / Allow once / Always allow per action and list).",
+  "author": { "name": "pilafdob", "url": "https://github.com/pilafdob" },
+  "homepage": "https://github.com/pilafdob/apple-calendar-reminders",
+  "repository": "https://github.com/pilafdob/apple-calendar-reminders",
+  "license": "MIT",
+  "keywords": ["macos", "calendar", "reminders", "eventkit", "mcp", "apple"]
+}
