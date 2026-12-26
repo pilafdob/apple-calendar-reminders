@@ -336,7 +336,13 @@ func resolveEvent(_ a: Args) throws -> (EKEvent, EKSpan, String) {
 }
 
 func describe(_ e: EKEvent) -> String {
-    "“\(clean(e.title))”\n  \(human(e.startDate, allDay: e.isAllDay)) → \(human(e.endDate, allDay: e.isAllDay))\n  Location: \(clean(e.location))"
+    "“\(clean(e.title))”\n  \(human(e.startDate, allDay: e.isAllDay)) → \(human(e.endDate, allDay: e.isAllDay))\n  Location: \(clean(e.location))\n  Notes: \(clean(e.notes, max: 300))"
+}
+
+/// Edit dialogs show a cleaned, shortened copy of the notes. Say so when a change is not visible in it.
+func hiddenNotesChange(_ old: String?, _ new: String?) -> String {
+    let a = old ?? "", b = new ?? ""
+    return a != b && clean(a, max: 300) == clean(b, max: 300) ? "\n  (Notes also change in a part or formatting not shown here.)" : ""
 }
 
 // MARK: - Tools
@@ -418,7 +424,7 @@ func alarmSummary(_ r: EKReminder) -> String {
 }
 
 func reminderSummary(_ r: EKReminder) -> String {
-    "“\(clean(r.title))”\n  Due: \(clean(dueString(r.dueDateComponents) as? String))  Priority: \(r.priority)\(r.hasRecurrenceRules ? "  (recurring reminder)" : "")\n  Alerts: \(alarmSummary(r))"
+    "“\(clean(r.title))”\n  Due: \(clean(dueString(r.dueDateComponents) as? String))  Priority: \(r.priority)\(r.hasRecurrenceRules ? "  (recurring reminder)" : "")\n  Alerts: \(alarmSummary(r))\n  Notes: \(clean(r.notes, max: 300))"
 }
 
 func getReminder(_ a: Args) throws -> EKReminder {
@@ -493,7 +499,7 @@ let tools: [Tool] = [
         let e = EKEvent(eventStore: store)
         e.calendar = cal
         try applyEventFields(e, a)
-        try requireConfirm("ADD an event to calendar “\(clean(cal.title))”:\n\(describe(e))\n  Notes: \(clean(e.notes, max: 300))", cal: cal, action: "create")
+        try requireConfirm("ADD an event to calendar “\(clean(cal.title))”:\n\(describe(e))", cal: cal, action: "create")
         try store.save(e, span: .thisEvent, commit: true)
         return ["created": eventJSON(e)]
     },
@@ -504,10 +510,11 @@ let tools: [Tool] = [
         let (e, span, spanText) = try resolveEvent(a)
         let cal = try writableCalendar(e.calendar, reminders: false, action: "edit the event “\(clean(e.title, max: 80))”")
         let before = describe(e)
+        let oldNotes = e.notes
         try applyEventFields(e, a)
         let after = describe(e)
         guard e.hasChanges else { store.reset(); throw ToolError("No changes given.") }
-        do { try requireConfirm("EDIT an event in calendar “\(clean(cal.title))” [\(spanText)]\nBEFORE: \(before)\nAFTER: \(after)", cal: cal, action: "edit") }
+        do { try requireConfirm("EDIT an event in calendar “\(clean(cal.title))” [\(spanText)]\nBEFORE: \(before)\nAFTER: \(after)\(hiddenNotesChange(oldNotes, e.notes))", cal: cal, action: "edit") }
         catch { store.reset(); throw error }
         try store.save(e, span: span, commit: true)
         return ["updated": eventJSON(e), "span": span == .futureEvents ? "future" : "this"]
@@ -530,7 +537,7 @@ let tools: [Tool] = [
         let r = EKReminder(eventStore: store)
         r.calendar = cal
         try applyReminderFields(r, a)
-        try requireConfirm("ADD a reminder to list “\(clean(cal.title))”:\n\(reminderSummary(r))\n  Notes: \(clean(r.notes, max: 300))", cal: cal, action: "create")
+        try requireConfirm("ADD a reminder to list “\(clean(cal.title))”:\n\(reminderSummary(r))", cal: cal, action: "create")
         try store.save(r, commit: true)
         return ["created": reminderJSON(r)]
     },
@@ -541,9 +548,10 @@ let tools: [Tool] = [
         let r = try getReminder(a)
         let cal = try writableCalendar(r.calendar, reminders: true, action: "edit the reminder “\(clean(r.title, max: 80))”")
         let before = reminderSummary(r)
+        let oldNotes = r.notes
         try applyReminderFields(r, a)
         guard r.hasChanges else { store.reset(); throw ToolError("No changes given.") }
-        do { try requireConfirm("EDIT a reminder in list “\(clean(cal.title))”\nBEFORE: \(before)\nAFTER: \(reminderSummary(r))", cal: cal, action: "edit") }
+        do { try requireConfirm("EDIT a reminder in list “\(clean(cal.title))”\nBEFORE: \(before)\nAFTER: \(reminderSummary(r))\(hiddenNotesChange(oldNotes, r.notes))", cal: cal, action: "edit") }
         catch { store.reset(); throw error }
         try store.save(r, commit: true)
         return ["updated": reminderJSON(r)]
@@ -611,7 +619,7 @@ func handle(_ req: [String: Any]) {
         log("client \((params["clientInfo"] as? [String: Any])?["name"] ?? "?") connected")
         reply(["protocolVersion": params["protocolVersion"] as? String ?? "2025-06-18",
                "capabilities": ["tools": ["listChanged": false]],
-               "serverInfo": ["name": "apple-eventkit", "version": "0.4.1"],
+               "serverInfo": ["name": "apple-eventkit", "version": "0.4.2"],
                "instructions": serverInstructions])
     case "ping": reply([:])
     case "tools/list":
@@ -739,6 +747,18 @@ if argsCLI.first == "--self-test" {
     // 7. JSON exposes start + alarms
     let j = reminderJSON(r1)
     check("7 reminderJSON has start and alarms", j["start"] != nil && (j["alarms"] as? [[String: Any]])?.count == 3)
+    // 8. dialog summaries include notes, and flag a notes change the shortened text would hide
+    let r8 = fresh(due: nil, start: nil, alarms: [])
+    r8.notes = "bring the receipt"
+    check("8 reminder summary shows notes", reminderSummary(r8).contains("Notes: bring the receipt"), reminderSummary(r8))
+    let e8 = EKEvent(eventStore: store)
+    e8.startDate = d("2026-12-01T15:00"); e8.endDate = d("2026-12-01T16:00"); e8.notes = "room 4"
+    check("8 event summary shows notes", describe(e8).contains("Notes: room 4"), describe(e8))
+    let long = String(repeating: "a", count: 400)
+    check("8 change past the cut is flagged", !hiddenNotesChange(long, long + "b").isEmpty)
+    check("8 line-break-only change is flagged", !hiddenNotesChange("a b", "a\nb").isEmpty)
+    check("8 visible change is not flagged", hiddenNotesChange("a", "b").isEmpty)
+    check("8 unchanged notes are not flagged", hiddenNotesChange(long, long).isEmpty)
     print(failures == 0 ? "SELF-TEST: ALL PASS" : "SELF-TEST: \(failures) FAIL")
     exit(failures == 0 ? 0 : 1)
 }
