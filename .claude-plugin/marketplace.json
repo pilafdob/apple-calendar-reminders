@@ -6,7 +6,7 @@
       "name": "apple-calendar-reminders",
       "source": "./",
       "description": "Apple Calendar and Reminders for Claude on macOS (local EventKit MCP server, every write confirmed in a Mac dialog).",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "category": "productivity"
     }
   ]

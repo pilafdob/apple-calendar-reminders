@@ -1,7 +1,7 @@
 ---
 name: calendar-reminders
 description: This skill should be used when the user asks about their calendar, events, appointments, schedule, reminders, to-dos, tasks, deadlines or "what's next" on macOS, e.g. "what's on today", "when is my next exam", "add a reminder", "move my 3pm", "complete the shopping item", "plan my study blocks". It explains how to use the apple-eventkit MCP tools safely.
-version: 0.4.1
+version: 0.4.2
 ---
 
 # Apple Calendar & Reminders

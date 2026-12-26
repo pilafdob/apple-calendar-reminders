@@ -619,7 +619,7 @@ func handle(_ req: [String: Any]) {
         log("client \((params["clientInfo"] as? [String: Any])?["name"] ?? "?") connected")
         reply(["protocolVersion": params["protocolVersion"] as? String ?? "2025-06-18",
                "capabilities": ["tools": ["listChanged": false]],
-               "serverInfo": ["name": "apple-eventkit", "version": "0.4.1"],
+               "serverInfo": ["name": "apple-eventkit", "version": "0.4.2"],
                "instructions": serverInstructions])
     case "ping": reply([:])
     case "tools/list":
