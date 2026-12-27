@@ -1,6 +1,6 @@
 # apple-calendar-reminders
 
-A Claude Code plugin for **macOS** that lets Claude read and edit your **Apple Calendar** and **Apple Reminders** through a local EventKit MCP server. It uses no cloud service and no account passwords, and every change needs your OK.
+A Claude Code plugin for **macOS** with a local **EventKit MCP server** that lets Claude read and edit your **Apple Calendar** and **Apple Reminders**. It uses no cloud service and no account passwords, and every change needs your OK.
 
 ## What it can do
 - **Read:** list and search calendars, events, reminder lists and reminders, including due dates, start dates and alerts.
@@ -46,3 +46,5 @@ Then quit Claude with ⌘Q and reopen it.
 
 ## License
 MIT
+
+More projects by [pilafdob](https://pilafdob.github.io/).
