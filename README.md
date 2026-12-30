@@ -37,6 +37,9 @@ The plugin covers Claude Code, including Code-tab and project sessions. For the 
 ```
 Then quit Claude with ⌘Q and reopen it.
 
+## Working on the plugin
+Started from a git checkout, the launcher builds into `~/Library/Application Support/apple-calendar-reminders/dev`, so it never replaces the installed plugin's build. For the Chat tab, point the config at that folder to try your changes there.
+
 ## Troubleshooting
 - **"Swift compiler not found":** run `xcode-select --install`.
 - **No access:** open System Settings → Privacy & Security → Calendars / Reminders and enable *eventkit-mcp*.

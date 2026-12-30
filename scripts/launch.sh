@@ -4,6 +4,8 @@
 set -euo pipefail
 ROOT="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 DEST="$HOME/Library/Application Support/apple-calendar-reminders"
+# A git checkout builds into its own folder. Otherwise it and the installed plugin replace each other's build, and every session signs again.
+[[ -e "$ROOT/.git" ]] && DEST="$DEST/dev"
 BIN="$DEST/eventkit-mcp"
 STAMP="$DEST/source.sha256"
 
